@@ -73,7 +73,7 @@ details[open] summary { margin-bottom: 0.6rem; }
   <div class="eyebrow">AtmosTransport.jl · CO₂ adjoint and 4D-Var</div>
   <h1>AT Adjoint Ladder</h1>
   <p class="prose">Which adjoints AT can compute, which of them we have verified, the column tests (A1: boundary-layer mixing alone; A2, A3: convection and the surface-flux gradient), the first advection tests (B0, B4, B1, B2: the cubed sphere), the 4D-Var gradient tests (D1, D2), a 3-month OSSE test of the 4D-Var, OSSE 1 and OSSE 2 over the full 19-month window, and OSSE 2a (wrong TER prior only). Part of the work towards a CO₂ 4D-Var flux inversion with <a href="https://github.com/RemoteSensingTools/AtmosTransport.jl">AtmosTransport.jl</a>.</p>
-  <p class="meta">Page generated 2026-11-26 12:45 PST · AT origin/main 78210a013, unmodified · figures carry their own "Made:" time</p>
+  <p class="meta">Page generated 2026-11-29 11:15 PST · AT origin/main 78210a013, unmodified · figures carry their own "Made:" time</p>
 </header>
 
 <!-- ============================================================ PART 1 -->
@@ -829,15 +829,16 @@ details[open] summary { margin-bottom: 0.6rem; }
   <h2>OSSE 2a: the TER problem on its own</h2>
 
   <div class="callout prose" style="display:flex;flex-direction:column;gap:0.6rem">
-    <p><strong>Status.</strong> Final. 2a-diag converged on 2026-11-25 at 22:53 PST after 26 evaluations (7.8 h including the met capture); 2a-add on 2026-11-26 at 08:32 PST after 32 evaluations (9.6 h). Both on one L40S GPU, about 17 min per evaluation.</p>
+    <p><strong>Status.</strong> Final. 2a-diag converged on 2026-11-25 at 22:53 PST after 26 evaluations (7.8 h including the met capture); 2a-add on 2026-11-26 at 08:32 PST after 32 evaluations (9.6 h); 2a-additive on 2026-11-26 at 22:25 PST after 32 evaluations (9.6 h). All on one L40S GPU, about 17 min per evaluation.</p>
     <p><strong>Question.</strong> <a href="#osse2-long">OSSE 2</a> mixes two problems: the TER prior has the wrong pattern, and the ocean prior is wrong but does not move. Its TER total improved while the cell RMSE got worse (+7 %). OSSE 2a takes the ocean problem away to ask: with only the TER prior wrong, does the land RMSE improve? And is the degradation caused by the cells where the prior is 0 but the truth is not?</p>
     <p><strong>Why the zero-prior cells.</strong> CLASS-CTEM (the TER prior) is exactly 0 in cells where the truth (ORCHIDEE) has 6.5 PgC of TER in 2016, mostly the Maritime Continent: 4°×5° boxes the data set marks as missing, and coastal boxes that CLASS-CTEM counts as ocean. A scale factor cannot create flux where the prior is 0.</p>
-    <p><strong>What is on.</strong> Everything as in OSSE 2 (model, window 1 October 2015 – 1 May 2017, initial condition, 350 035 OCO-2 soundings with the same noise, diagonal B, bounds TER [0, 4], ocean [−4, 4], stopping rule), except: the ocean prior is the truth (ECCO-Darwin), so any ocean change is an error. Two runs:</p>
+    <p><strong>What is on.</strong> Everything as in OSSE 2 (model, window 1 October 2015 – 1 May 2017, initial condition, 350 035 OCO-2 soundings with the same noise, diagonal B, bounds TER [0, 4], ocean [−4, 4], stopping rule), except: the ocean prior is the truth (ECCO-Darwin), so any ocean change is an error. Three runs:</p>
     <ul style="margin:0;padding-left:1.2rem">
       <li><strong>2a-diag:</strong> TER prior CLASS-CTEM, monthly scale factors per cell, as OSSE 2.</li>
       <li><strong>2a-add:</strong> as 2a-diag plus an additive TER control in each cell-month where CLASS-CTEM is 0 and the 4°×5° box has a land fraction ≥ 0.05 (480 cells per month, 9120 elements): flux = x · prior + z · REF, z prior 0, σ 1, bounds [0, 4]. REF is a neighbour flux: the Gaussian-weighted (500 km) mean TER per land fraction of nearby cells with a nonzero prior, times the cell's land fraction. The truth is not used. AT's adjoint is unchanged: ∂J/∂z = (∂J/∂F) · REF.</li>
+      <li><strong>2a-additive:</strong> the TER control is additive on every cell: flux = prior + δ, with an absolute prior σ = max(σ<sub>b</sub> · |prior|, 0.3 · f · N̄), where f is the land fraction of the cell's 4°×5° box and N̄ the Gaussian-weighted (1000 km) mean prior TER per land fraction around the cell. Where the prior is large this is the multiplicative inversion (same σ in flux units); where it is small or 0 the floor lets the flux move. Bound: flux ≥ 0 (and δ ≤ 10 σ). The floor sets σ in 44 % of land cell-months. Motivation: a scale factor's absolute uncertainty goes to 0 with the prior, and x ≤ 4. 3-day gradient test: adjoint/FD 0.980–1.002 for the largest elements, 0.989 and 1.053 in two zero-prior cells; Taylor r → 0.994.</li>
     </ul>
-    <p><strong>What would mean it works.</strong> 2a-diag: the TER total recovered and the ocean left at the truth. 2a-add: the missing TER put back in the zero-prior cells, and the cell RMSE no longer worse than the prior.</p>
+    <p><strong>What would mean it works.</strong> 2a-diag: the TER total recovered and the ocean left at the truth. 2a-add and 2a-additive: the missing TER put back in the cells where the prior is 0 or small, and the cell RMSE no longer worse than the prior.</p>
   </div>
 
   <h3>Result</h3>
@@ -848,38 +849,40 @@ details[open] summary { margin-bottom: 0.6rem; }
     <li><strong>The additive control is hardly used:</strong> it adds 0.76 PgC in 2016, while the truth in those cells is 4.9 PgC (z median 0.03, none at the bound). REF has about the right total (4.6 PgC) but the wrong pattern: it spreads flux over many coastal cells where the truth is 0, while in the cells with large truth TER the truth is 5–7 × REF. Reaching it would cost about 18 per element in J<sub>b</sub>; scaling up the neighbours is cheaper.</li>
     <li><strong>Small nonzero priors are just as stuck.</strong> Cells where CLASS-CTEM is below a quarter of the truth have only the scale factor, which adds (x − 1) × prior and is bounded by x ≤ 4. 2016 TER missing in the prior and left in 2a-add: prior = 0: 6.49 → 6.20 PgC; prior/truth &lt; 0.25: 1.51 → 1.50; 0.25–0.5: 2.35 → 2.06. These 9.8 PgC are compensated by +10.1 PgC in the cells where the prior is at least half the truth.</li>
     <li><strong>The correct ocean moves:</strong> +0.16 (2a-diag) and +0.15 PgC (2a-add) in 2016, mostly the Southern Ocean and the northern Pacific and Atlantic. Part of the TER signal is put into the ocean.</li>
+    <li><strong>2a-additive is the best of the three, but does not remove the aliasing.</strong> TER 2016 error −0.08 PgC; cell-month RMSE +0.9 % (−21 % beyond 1000 km from the zero-prior cells, against −10 % for 2a-diag); monthly RMSE −11 % at about 800 km and −46 % at about 3200 km; 2 J<sub>obs</sub>/N 1.119; TransCom TER Σ|error| 2.95 PgC. Cells with prior/truth 0.25–0.5 recover about a third of their missing TER (−2.35 → −1.42 PgC), but those with a zero prior (−6.40) or below a quarter of the truth (−1.43) barely move, and +9.9 PgC still goes to the large-prior neighbours. Reason: with the 0.3 floor the truth in the zero-prior cells is 11–22 σ from the prior, so moving them costs more in J<sub>b</sub> than scaling up the neighbours.</li>
+    <li><strong>The ocean error is smaller globally but larger regionally in 2a-additive:</strong> +0.07 PgC in 2016, but a dipole (too strong a sink at 40–60° N in the North Pacific and North Atlantic, too weak in the Southern Ocean); TransCom ocean Σ|error| 0.26 PgC (2a-diag 0.16).</li>
   </ul>
-  <p class="prose"><strong>Next.</strong> An additive TER control in every land cell, with σ in absolute flux units tied to the neighbourhood TER (not the cell's own prior), so small and zero priors can move; and the correlated B (500–2000 km, 1 month) of the science plan, so neighbours cannot absorb the deficit independently.</p>
+  <p class="prose"><strong>Next.</strong> A correlated B (500–2000 km, 1 month) in the additive form, built in flux units, so a local correction is shared with its neighbours and the large-prior cells cannot absorb the deficit independently. A larger floor (c = 1) is a cheaper alternative but loosens the prior wherever the floor is active.</p>
 
   <figure>
-    <img src="img/fig_osse2a_cost.png?v=a68f626426" alt="Cost function and 2 J_obs over N per evaluation for OSSE 2, 2a-diag and 2a-add" loading="lazy">
-    <figcaption><strong>Cost function per evaluation</strong> for OSSE 2 (grey), 2a-diag and 2a-add: (a) J, (b) 2 J<sub>obs</sub>/N. 2a starts higher than OSSE 2 (3.14 vs 2.53 × 10⁶) because in OSSE 2 the ocean error (+1.04 PgC) partly offsets the TER error (−4.84 PgC); with the ocean right, the full TER deficit is seen. Both 2a runs end at a lower J than OSSE 2.</figcaption>
+    <img src="img/fig_osse2a_cost.png?v=9c1cfca083" alt="Cost function and 2 J_obs over N per evaluation for OSSE 2, 2a-diag and 2a-add" loading="lazy">
+    <figcaption><strong>Cost function per evaluation</strong> for OSSE 2 (grey), 2a-diag, 2a-add and 2a-additive: (a) J, (b) 2 J<sub>obs</sub>/N. 2a starts higher than OSSE 2 (3.14 vs 2.53 × 10⁶) because in OSSE 2 the ocean error (+1.04 PgC) partly offsets the TER error (−4.84 PgC); with the ocean right, the full TER deficit is seen. All 2a runs end at a lower J than OSSE 2; 2a-additive lowest (2.01 × 10⁵).</figcaption>
   </figure>
   <figure>
-    <img src="img/fig_osse2a_flux_error.png?v=5c409a3218" alt="2016 TER and ocean errors, TER cell RMSE change, and the TER error in the zero-prior cells per accepted evaluation" loading="lazy">
+    <img src="img/fig_osse2a_flux_error.png?v=2496c69859" alt="2016 TER and ocean errors, TER cell RMSE change, and the TER error in the zero-prior cells per accepted evaluation" loading="lazy">
     <figcaption><strong>2016 errors per accepted evaluation.</strong> (a) TER global total − truth; (b) ocean global total − truth (0 at the start in 2a); (c) TER cell-month RMSE relative to the prior; (d) TER total − truth in the cells where CLASS-CTEM is 0 (the error that a scale factor cannot remove). The total is fixed within 10 evaluations; the RMSE degrades as the fit continues; (d) barely moves, even with the additive control.</figcaption>
   </figure>
   <figure>
-    <img src="img/fig_osse2a_scale.png?v=f3e6885dcf" alt="TER RMSE change against the prior as a function of aggregation block size, monthly and annual 2016" loading="lazy">
+    <img src="img/fig_osse2a_scale.png?v=de0f34e118" alt="TER RMSE change against the prior as a function of aggregation block size, monthly and annual 2016" loading="lazy">
     <figcaption><strong>TER RMSE change against the prior versus aggregation scale</strong>, 2016: (a) monthly, (b) annual totals of b × b blocks of C48 cells within a cube face (about 200 b km; "panel" = a whole face, 1/6 of the globe). Below about 800 km the posterior is worse than the prior; from 1600 km up it is 30–60 % better, more so in 2a than in OSSE 2. The observations constrain the large scales; the diagonal B puts the correction in the wrong cells within them.</figcaption>
   </figure>
   <figure>
-    <img src="img/fig_osse2a_zoom.png?v=682372b398" alt="Maritime Continent maps of the truth TER, the prior error, the posterior errors of 2a-diag and 2a-add, and the additive part" loading="lazy">
-    <figcaption><strong>Maritime Continent, 2016</strong>, gC m⁻² yr⁻¹: (a) truth TER; (b) prior − truth; (c) 2a-diag − truth; (d) 2a-add − truth; (e) the additive part z · REF of 2a-add. Black dots: cells where CLASS-CTEM is 0 in some month while the truth is not. The blue deficit stays in the dotted cells; the posterior raises the neighbouring cells instead (red). The box total is nearly right (−0.19 and −0.18 PgC against −4.66 in the prior).</figcaption>
+    <img src="img/fig_osse2a_zoom.png?v=5b32c78dd7" alt="Maritime Continent maps of the truth TER, the prior error, the posterior errors of 2a-diag and 2a-add, and the additive part" loading="lazy">
+    <figcaption><strong>Maritime Continent, 2016</strong>, gC m⁻² yr⁻¹: (a) truth TER; (b) prior − truth; (c) 2a-diag − truth; (d) 2a-add − truth; (e) 2a-additive − truth; (f) the additive part z · REF of 2a-add. Black dots: cells where CLASS-CTEM is 0 in some month while the truth is not. The blue deficit stays in the dotted cells; the posterior raises the neighbouring cells instead (red). The box total is nearly right (−0.19, −0.18 and −0.43 PgC against −4.66 in the prior); 2a-additive looks almost the same as 2a-diag here.</figcaption>
   </figure>
   <figure>
-    <img src="img/fig_osse2a_maps.png?v=dfc77ab39f" alt="Global maps of the 2016 TER error of the prior, 2a-diag and 2a-add, and the ocean error of 2a-diag and 2a-add" loading="lazy">
-    <figcaption><strong>2016 error maps</strong>, gC m⁻² yr⁻¹: TER prior − truth (a), 2a-diag (b) and 2a-add (c) − truth; ocean 2a-diag (d) and 2a-add (e) − truth (the ocean prior is the truth, so these are errors the inversion created; note the smaller color range).</figcaption>
+    <img src="img/fig_osse2a_maps.png?v=fa1ef0a7e0" alt="Global maps of the 2016 TER error of the prior, 2a-diag and 2a-add, and the ocean error of 2a-diag and 2a-add" loading="lazy">
+    <figcaption><strong>2016 error maps</strong>, gC m⁻² yr⁻¹: TER prior − truth (a), 2a-diag (b), 2a-add (c) and 2a-additive (d) − truth; ocean 2a-diag (e), 2a-add (f) and 2a-additive (g) − truth (the ocean prior is the truth, so these are errors the inversion created; note the smaller color range).</figcaption>
   </figure>
   <figure>
-    <img src="img/fig_osse2a_monthly.png?v=7eb1ddefc7" alt="Monthly global TER and ocean totals for truth, prior, OSSE 2, 2a-diag and 2a-add" loading="lazy">
-    <figcaption><strong>Monthly global totals</strong> of truth, the 2a prior and the posteriors (grey band: 2016). TER follows the truth month by month in both 2a runs; the ocean moves slightly above the truth (a weaker sink). OSSE 2's ocean (grey) is shown for comparison; its prior was MOM6, not the truth.</figcaption>
+    <img src="img/fig_osse2a_monthly.png?v=440f5c3354" alt="Monthly global TER and ocean totals for truth, prior, OSSE 2, 2a-diag and 2a-add" loading="lazy">
+    <figcaption><strong>Monthly global totals</strong> of truth, the 2a prior and the posteriors (grey band: 2016). TER follows the truth month by month in all 2a runs; the ocean moves slightly above the truth (a weaker sink). OSSE 2's ocean (grey) is shown for comparison; its prior was MOM6, not the truth.</figcaption>
   </figure>
   <figure>
-    <img src="img/fig_osse2a_transcom.png?v=472e6c085b" alt="2016 TER totals of the 11 TransCom land regions and ocean totals of the 11 ocean regions for truth, prior, OSSE 2, 2a-diag and 2a-add" loading="lazy">
-    <figcaption><strong>TransCom regions, 2016 totals</strong> (PgC yr⁻¹): (a) TER, (b) ocean. Tropical Asia gains most (prior 18.1, 2a 22.1, truth 22.8 PgC). The ocean regional error of 2a (0.16 PgC, mostly the Southern Ocean) is small, but the prior had none.</figcaption>
+    <img src="img/fig_osse2a_transcom.png?v=c747364254" alt="2016 TER totals of the 11 TransCom land regions and ocean totals of the 11 ocean regions for truth, prior, OSSE 2, 2a-diag and 2a-add" loading="lazy">
+    <figcaption><strong>TransCom regions, 2016 totals</strong> (PgC yr⁻¹): (a) TER, (b) ocean. Tropical Asia gains most (prior 18.1, 2a 22.1, truth 22.8 PgC). The ocean regional error (Σ|error| 0.16, 0.15 and 0.26 PgC for 2a-diag, 2a-add and 2a-additive) is small, but the prior had none.</figcaption>
   </figure>
-  <p class="meta">Scripts: <code>osses/driver/fourdvar_3month.jl --osse 2 --ocn_prior truth [--ter_add TER/CLASS-CTEM-addref]</code> (runs), <code>osses/driver/fill_prior.py</code> (REF of the additive control), <code>osses/driver/fig_osse2ab.py --set 2a</code> (figures, numbers: <code>results_osse2a.txt</code>). Data: <code>/temp2/ksuselj/adjoint_exps/osses/osse2a_{diag,add}/</code>.</p>
+  <p class="meta">Scripts: <code>osses/driver/fourdvar_3month.jl --osse 2 --ocn_prior truth [--ter_add TER/CLASS-CTEM-addref | --ter_sigma TER/CLASS-CTEM-sigadd]</code> (runs), <code>osses/driver/fill_prior.py</code> (REF of 2a-add), <code>osses/driver/sigma_floor.py</code> (σ of 2a-additive), <code>osses/driver/fig_osse2ab.py --set 2a</code> (figures, numbers: <code>results_osse2a.txt</code>). Data: <code>/temp2/ksuselj/adjoint_exps/osses/osse2a_{diag,add,additive}/</code>.</p>
 </section>
 </main>
 

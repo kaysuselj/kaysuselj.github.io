@@ -821,8 +821,15 @@ details[open] summary { margin-bottom: 0.6rem; }
     <img src="img/fig_osse2_transcom.png?v=88a3e07bf9" alt="January to December 2016 TER totals for the 11 TransCom land regions and ocean totals for the 11 TransCom ocean regions, truth, prior and posterior of OSSE 2" loading="lazy">
     <figcaption><strong>TransCom regions, January–December 2016 totals</strong> (PgC yr⁻¹) of truth, prior and the final posterior: (a) TER of the 11 land regions, (b) ocean flux of the 11 ocean regions. Sum of the regional |posterior − truth|: TER 8.33 → 4.31 PgC (GCHP C24: 7.3 → 3.4 discrete, 8.5 continuous); ocean 1.76 → 1.78 PgC. Regions as in OSSE 1.</figcaption>
   </figure>
-  <h3 id="osse2-table">All OSSE 2 experiments</h3>
-  <p class="prose">OSSE 2 and the runs that take its two problems apart (<a href="#osse2a">Part 7</a>). All: C48, 72 levels, MERRA-2, Float32 on one L40S GPU, 1 October 2015 – 1 May 2017 (results for 2016), truth TER = ORCHIDEE, truth ocean = ECCO-Darwin, monthly controls on every C48 cell, stop when |ΔJ/J| &lt; 0.5 % on three accepted iterations. OCO-2: the 350 035 soundings of OSSE 1 with the same noise. Table updated 2026-12-01 09:15 PST.</p>
+  <p class="meta">Scripts: <code>osses/driver/fourdvar_3month.jl --osse 2</code> (run), <code>osses/driver/fig_osse1_long.py --osse 2</code> (figures, numbers: <code>results_osse2.txt</code>). Data: <code>/temp2/ksuselj/adjoint_exps/osses/osse2_long/</code>.</p>
+</section>
+
+<section id="osse2a">
+  <div class="eyebrow">Part 7 · OSSE 2a, wrong TER prior only</div>
+  <h2>OSSE 2a: the TER problem on its own</h2>
+
+  <h3 id="osse2-table" style="margin-top:0">All OSSE 2 experiments</h3>
+  <p class="prose"><a href="#osse2-long">OSSE 2</a> and the runs that take its two problems apart. All: C48, 72 levels, MERRA-2, Float32 on one L40S GPU, 1 October 2015 – 1 May 2017 (results for 2016), truth TER = ORCHIDEE, truth ocean = ECCO-Darwin, monthly controls on every C48 cell, stop when |ΔJ/J| &lt; 0.5 % on three accepted iterations. OCO-2: the 350 035 soundings of OSSE 1 with the same noise. Table updated 2026-12-01 09:15 PST.</p>
   <div class="scroll">
   <table>
     <thead><tr><th>Experiment</th><th>Question to answer</th><th>Experiment design</th><th>Status, 2016 result</th></tr></thead>
@@ -841,12 +848,6 @@ details[open] summary { margin-bottom: 0.6rem; }
     </tbody>
   </table>
   </div>
-  <p class="meta">Scripts: <code>osses/driver/fourdvar_3month.jl --osse 2</code> (run), <code>osses/driver/fig_osse1_long.py --osse 2</code> (figures, numbers: <code>results_osse2.txt</code>). Data: <code>/temp2/ksuselj/adjoint_exps/osses/osse2_long/</code>.</p>
-</section>
-
-<section id="osse2a">
-  <div class="eyebrow">Part 7 · OSSE 2a, wrong TER prior only</div>
-  <h2>OSSE 2a: the TER problem on its own</h2>
 
   <div class="callout prose" style="display:flex;flex-direction:column;gap:0.6rem">
     <p><strong>Status.</strong> Final. 2a-diag converged on 2026-11-25 at 22:53 PST after 26 evaluations (7.8 h including the met capture); 2a-add on 2026-11-26 at 08:32 PST after 32 evaluations (9.6 h); 2a-additive on 2026-11-26 at 22:25 PST after 32 evaluations (9.6 h); 2a-corr500 on 2026-11-30 at 21:00 PST after 38 evaluations (11.3 h); 2a-corr1000 on 2026-12-01 at 06:29 PST after 31 evaluations (9.4 h). All on one L40S GPU, about 17 min per evaluation.</p>

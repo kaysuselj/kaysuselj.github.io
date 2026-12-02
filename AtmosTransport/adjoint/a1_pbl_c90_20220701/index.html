@@ -74,7 +74,7 @@ details[open] summary { margin-bottom: 0.6rem; }
   <div class="eyebrow">AtmosTransport.jl · CO₂ adjoint and 4D-Var</div>
   <h1>AT Adjoint Ladder</h1>
   <p class="prose">Which adjoints AT can compute, which of them we have verified, the column tests (A1: boundary-layer mixing alone; A2, A3: convection and the surface-flux gradient), the first advection tests (B0, B4, B1, B2: the cubed sphere), the 4D-Var gradient tests (D1, D2), a 3-month OSSE test of the 4D-Var, OSSE 1 and OSSE 2 over the full 19-month window, and OSSE 2a (wrong TER prior only). Part of the work towards a CO₂ 4D-Var flux inversion with <a href="https://github.com/RemoteSensingTools/AtmosTransport.jl">AtmosTransport.jl</a>.</p>
-  <p class="meta">Page generated 2026-12-02 09:30 PST · AT origin/main 78210a013, unmodified · figures carry their own "Made:" time</p>
+  <p class="meta">Page generated 2026-12-02 09:35 PST · AT origin/main 78210a013, unmodified · figures carry their own "Made:" time</p>
 </header>
 
 <!-- ============================================================ PART 1 -->
@@ -800,6 +800,7 @@ details[open] summary { margin-bottom: 0.6rem; }
     <li><strong>TransCom land regions:</strong> the sum of the regional 2016 TER errors falls from 8.33 to 4.31 PgC (GCHP: 7.3 → 3.4 discrete, 8.5 continuous). Most of the gain is Tropical Asia (prior 18.07, posterior 21.39, truth 22.76 PgC), then North American Temperate, Europe and South American Tropical; the Boreal regions and Australia move away from the truth.</li>
     <li><strong>Ocean 2016 error: +1.04 → +1.08 PgC</strong> (GCHP: +1.06): not corrected, as in OSSE 1. The largest regional error, the Southern Ocean (prior −0.43, truth −1.14 PgC), is untouched. TER + ocean error +0.11 PgC: again the global total is constrained, the land–ocean split is not.</li>
     <li><strong>About 16.8 min per evaluation</strong>, as in OSSE 1 (same GPU, same window).</li>
+    <li><strong>Caveat (found 2026-12-02):</strong> most of the prior TER error sits in island and coastal 4°×5° boxes whose TER and GPP in the input files are not scaled by the land fraction; see the <a href="#osse2-islands">note in Part 7</a>.</li>
   </ul>
 
   <figure>
@@ -851,10 +852,37 @@ details[open] summary { margin-bottom: 0.6rem; }
   </table>
   </div>
 
+  <h3 id="osse2-islands">Note on the input fluxes: TER and GPP in island and coastal boxes</h3>
+  <div class="callout prose" style="display:flex;flex-direction:column;gap:0.6rem">
+    <p><strong>Why we looked.</strong> In all OSSE 2 and 2a runs the TER error sits around islands and coasts (Maritime Continent, Caribbean). Question: are the TER and GPP fluxes in the 4°×5° input files already scaled by the land fraction of each box?</p>
+    <p><strong>Test.</strong> For each 4°×5° box, the flux density divided by the median density of nearby boxes that are at least 80 % land (MERRA-2 land fraction f). If the files hold flux per box area (scaled by land), this ratio is about f; if they hold flux per land area, about 1.</p>
+    <div class="scroll">
+    <table>
+      <thead><tr><th>Box land fraction</th><th>ORCHIDEE TER</th><th>CLASS-CTEM TER</th><th>Expected if scaled by land</th></tr></thead>
+      <tbody>
+        <tr><td>2–10 %</td><td>0.49</td><td>0.43</td><td>about 0.06</td></tr>
+        <tr><td>10–20 %</td><td>0.60</td><td>0.61</td><td>about 0.15</td></tr>
+        <tr><td>20–40 %</td><td>0.80</td><td>0.80</td><td>about 0.30</td></tr>
+        <tr><td>40–60 %</td><td>0.76</td><td>0.63</td><td>about 0.50</td></tr>
+        <tr><td>60–80 %</td><td>0.84</td><td>0.88</td><td>about 0.70</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <ul style="margin:0;padding-left:1.2rem">
+      <li><strong>TER and GPP are not scaled by the real land fraction.</strong> Boxes with 5–20 % land carry about half the full-land density, 4–8 × what their land fraction implies. Likely the land models' coarse land masks count coastal and island cells as land; the exact processing of the 4°×5° files (JPL) cannot be told from the files. ORCHIDEE GPP behaves like its TER.</li>
+      <li><strong>The ocean flux is scaled by the ocean fraction</strong> (ECCO-Darwin: ratio 0.52 in boxes with 20–40 % land, 0.03 with 80–95 %).</li>
+      <li><strong>2016 totals:</strong> ORCHIDEE TER 145.6 PgC, GPP −147.4, CLASS-CTEM TER 140.8 as used (times the box area); 114.8, −116.4 and 116.0 if scaled by the land fraction.</li>
+      <li><strong>Why it matters for OSSE 2.</strong> Within one model TER and GPP nearly cancel (boxes with &lt; 20 % land: ORCHIDEE TER 7.9, GPP −8.0 PgC in 2016). But the OSSE 2 prior mixes models: TER from CLASS-CTEM, whose land mask calls most of these boxes ocean (1.7 PgC there), and GPP from ORCHIDEE (fixed, the same in truth and prior). So the prior has an artificial net sink of about 6 PgC, mostly over sea next to islands. Truth − prior TER in 2016: +6.2 PgC in boxes with &lt; 20 % land, +1.2 with 20–50 %, −2.6 with ≥ 50 %; total +4.8 PgC, the OSSE 2 prior error. The conservative regridding then spreads each island box over about six C48 cells, most of them ocean.</li>
+      <li><strong>Consequences.</strong> Most of the "zero-prior" TER deficit of OSSE 2 and 2a is this artefact, not a realistic prior error. It also explains why the additive σ is so small there (2a-additive, 2a-D-diag): the σ floor scales with the land fraction, as a physical flux would, but the truth does not, so the truth is about 17 σ from the prior.</li>
+      <li><strong>Not an AT problem.</strong> The regridding conserves the totals (2016 truth TER 145.76 PgC; GCHP C24 145.78), so the GCHP OSSE 2 has the same feature.</li>
+      <li><strong>Options.</strong> Keep the files (exact comparison with GCHP) and read the TER results with this in mind; or scale TER and GPP by the land fraction in truth and prior alike and rerun (removes the artefact, loses the one-to-one comparison with GCHP); and ask JPL how the 4°×5° files were made.</li>
+    </ul>
+  </div>
+
   <div class="callout prose" style="display:flex;flex-direction:column;gap:0.6rem">
     <p><strong>Status.</strong> Final. 2a-diag converged on 2026-11-25 at 22:53 PST after 26 evaluations (7.8 h including the met capture); 2a-add on 2026-11-26 at 08:32 PST after 32 evaluations (9.6 h); 2a-additive on 2026-11-26 at 22:25 PST after 32 evaluations (9.6 h); 2a-corr500 on 2026-11-30 at 21:00 PST after 38 evaluations (11.3 h); 2a-corr1000 on 2026-12-01 at 06:29 PST after 31 evaluations (9.4 h). All on one L40S GPU, about 17 min per evaluation.</p>
     <p><strong>Question.</strong> <a href="#osse2-long">OSSE 2</a> mixes two problems: the TER prior has the wrong pattern, and the ocean prior is wrong but does not move. Its TER total improved while the cell RMSE got worse (+7 %). OSSE 2a takes the ocean problem away to ask: with only the TER prior wrong, does the land RMSE improve? And is the degradation caused by the cells where the prior is 0 but the truth is not?</p>
-    <p><strong>Why the zero-prior cells.</strong> CLASS-CTEM (the TER prior) is exactly 0 in cells where the truth (ORCHIDEE) has 6.5 PgC of TER in 2016, mostly the Maritime Continent: 4°×5° boxes the data set marks as missing, and coastal boxes that CLASS-CTEM counts as ocean. A scale factor cannot create flux where the prior is 0.</p>
+    <p><strong>Why the zero-prior cells.</strong> CLASS-CTEM (the TER prior) is exactly 0 in cells where the truth (ORCHIDEE) has 6.5 PgC of TER in 2016, mostly the Maritime Continent: 4°×5° boxes the data set marks as missing, and coastal boxes that CLASS-CTEM counts as ocean. A scale factor cannot create flux where the prior is 0. Most of these boxes are mostly sea, and their TER is an artefact of the input files (<a href="#osse2-islands">note above</a>).</p>
     <p><strong>What is on.</strong> Everything as in OSSE 2 (model, window 1 October 2015 – 1 May 2017, initial condition, 350 035 OCO-2 soundings with the same noise, diagonal B, bounds TER [0, 4], ocean [−4, 4], stopping rule), except: the ocean prior is the truth (ECCO-Darwin), so any ocean change is an error. Five runs:</p>
     <ul style="margin:0;padding-left:1.2rem">
       <li><strong>2a-diag:</strong> TER prior CLASS-CTEM, monthly scale factors per cell, as OSSE 2.</li>

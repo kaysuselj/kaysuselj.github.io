@@ -74,7 +74,7 @@ details[open] summary { margin-bottom: 0.6rem; }
   <div class="eyebrow">AtmosTransport.jl · CO₂ adjoint and 4D-Var</div>
   <h1>AT Adjoint Ladder</h1>
   <p class="prose">Which adjoints AT can compute, which of them we have verified, the column tests (A1: boundary-layer mixing alone; A2, A3: convection and the surface-flux gradient), the first advection tests (B0, B4, B1, B2: the cubed sphere), the 4D-Var gradient tests (D1, D2), a 3-month OSSE test of the 4D-Var, OSSE 1 and OSSE 2 over the full 19-month window, and OSSE 2a (wrong TER prior only). Part of the work towards a CO₂ 4D-Var flux inversion with <a href="https://github.com/RemoteSensingTools/AtmosTransport.jl">AtmosTransport.jl</a>.</p>
-  <p class="meta">Page generated 2026-12-02 09:35 PST · AT origin/main 78210a013, unmodified · figures carry their own "Made:" time</p>
+  <p class="meta">Page generated 2026-12-02 09:30 PST · AT origin/main 78210a013, unmodified · figures carry their own "Made:" time</p>
 </header>
 
 <!-- ============================================================ PART 1 -->
@@ -952,9 +952,38 @@ details[open] summary { margin-bottom: 0.6rem; }
   <div class="callout prose" style="display:flex;flex-direction:column;gap:0.6rem">
     <p><strong>Question.</strong> In <a href="#osse2-long">OSSE 2</a> the ocean error (+1.04 PgC in 2016, MOM6 prior) is not corrected. Is that because the TER error is much larger and takes up the fit, or because the observations cannot see the ocean signal? 2b removes the TER problem to find out.</p>
     <p><strong>What would mean it works.</strong> The ocean total and regional errors reduced, and TER left at the truth. If the ocean still does not move, the limit is the ocean signal in the observations or the ocean B, not the TER error.</p>
-    <p><strong>Status.</strong> 2b-diag done 2026-11-26 12:15 PST, 12 evaluations, 3.7 h. Figures of 2b are not made yet; correlated-B and dense-observation 2b runs are not yet planned.</p>
+    <p><strong>Status.</strong> 2b-diag converged on 2026-11-26 at 12:15 PST after 12 evaluations (9 accepted), 3.7 h including the met capture, about 17 min per evaluation. Correlated-B and dense-observation 2b runs are not yet planned.</p>
   </div>
-  <p class="meta">Scripts: <code>osses/driver/fourdvar_3month.jl --osse 2 --ter_prior truth</code> (run), <code>osses/driver/fig_osse2ab.py --set 2b</code> (figures, numbers). Data: <code>/temp2/ksuselj/adjoint_exps/osses/osse2b_diag/</code>.</p>
+
+  <h3>Result</h3>
+  <ul class="prose" style="margin:0;padding-left:1.2rem;display:flex;flex-direction:column;gap:0.3rem">
+    <li><strong>The ocean does not move.</strong> 2016 ocean error +1.04 → +1.03 PgC; cell-month RMSE −0.01 %; TransCom ocean Σ|error| 1.76 → 1.76 PgC. The Southern Ocean (+0.72 PgC) and North Pacific (+0.24) errors stay as in the prior, month by month.</li>
+    <li><strong>TER compensates instead.</strong> TER starts at the truth and ends −0.93 PgC in 2016 (TransCom Σ|error| 1.52 PgC), mostly tropical South America, Africa and Tropical Asia: the too-weak ocean sink is fitted by lowering tropical land respiration.</li>
+    <li><strong>Fit.</strong> J 2.33 × 10⁵ → 1.80 × 10⁵, 2 J<sub>obs</sub>/N 1.33 → 1.03: the remaining misfit is close to the noise level, so the observations see the ocean error only weakly, and the optimizer moves TER, probably because its prior σ is much larger.</li>
+    <li><strong>So the ocean problem of OSSE 2 is not caused by the TER error.</strong> Even with TER right, the ocean is not corrected; the limit is the ocean signal in the observations or the ocean B (σ, correlations).</li>
+  </ul>
+
+  <figure>
+    <img src="img/fig_osse2b_cost.png?v=405ef5456a" alt="Cost function and 2 J_obs over N per evaluation for OSSE 2 and 2b-diag" loading="lazy">
+    <figcaption><strong>Cost function per evaluation</strong> for OSSE 2 (grey) and 2b-diag: (a) J, (b) 2 J<sub>obs</sub>/N. 2b starts much lower (2.33 × 10⁵) because only the ocean prior is wrong, and ends at 2 J<sub>obs</sub>/N = 1.03.</figcaption>
+  </figure>
+  <figure>
+    <img src="img/fig_osse2b_flux_error.png?v=880a7363d6" alt="2016 TER and ocean errors, ocean RMSE change and TER RMSE per accepted evaluation" loading="lazy">
+    <figcaption><strong>2016 errors per accepted evaluation.</strong> (a) TER total − truth (0 at the start in 2b); (b) ocean total − truth; (c) ocean cell-month RMSE relative to the prior; (d) TER cell-month RMSE in TgC (the TER prior is the truth, so any value is an error). The ocean stays at +1.03 PgC while TER drifts to −0.93 PgC.</figcaption>
+  </figure>
+  <figure>
+    <img src="img/fig_osse2b_monthly.png?v=1cb94a4f8d" alt="Monthly global TER and ocean errors of the prior, OSSE 2 and 2b-diag" loading="lazy">
+    <figcaption><strong>Monthly global errors</strong> (− truth, PgC month⁻¹); grey band: 2016. (a) TER: the 2b prior is the truth; 2b-diag lowers TER by 0.02–0.17 PgC in every month of 2016. (b) Ocean: the posterior follows the prior month by month (the prior line is hidden under it).</figcaption>
+  </figure>
+  <figure>
+    <img src="img/fig_osse2b_maps.png?v=cccd2e99d4" alt="Global maps of the 2016 TER and ocean errors of the prior and 2b-diag" loading="lazy">
+    <figcaption><strong>2016 error maps</strong> (− truth), gC m⁻² yr⁻¹, as in OSSE 2: one row per state, TER left, ocean right. (a, b) prior: TER is the truth, the MOM6 ocean error is largest in the Southern Ocean and the northern Pacific; (c, d) 2b-diag: the ocean map is unchanged, and TER has gone down over tropical land (blue).</figcaption>
+  </figure>
+  <figure>
+    <img src="img/fig_osse2b_transcom.png?v=7a5e56a992" alt="2016 TER and ocean errors of the TransCom regions for the prior, OSSE 2 and 2b-diag" loading="lazy">
+    <figcaption><strong>TransCom regions, 2016 errors</strong> (− truth, PgC yr⁻¹): (a) TER of the 11 land regions, (b) ocean of the 11 ocean regions; Σ|error| above each panel. The ocean regional errors of 2b-diag equal those of the prior (Σ 1.76 PgC); the TER errors created by 2b-diag (Σ 1.52 PgC) are largest in Tropical Asia and tropical South America.</figcaption>
+  </figure>
+  <p class="meta">Scripts: <code>osses/driver/fourdvar_3month.jl --osse 2 --ter_prior truth</code> (run), <code>osses/driver/fig_osse2ab.py --set 2b</code> (figures, numbers: <code>results_osse2b.txt</code>). Data: <code>/temp2/ksuselj/adjoint_exps/osses/osse2b_diag/</code>.</p>
 </section>
 </main>
 

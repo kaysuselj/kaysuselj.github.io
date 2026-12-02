@@ -74,7 +74,7 @@ details[open] summary { margin-bottom: 0.6rem; }
   <div class="eyebrow">AtmosTransport.jl · CO₂ adjoint and 4D-Var</div>
   <h1>AT Adjoint Ladder</h1>
   <p class="prose">Which adjoints AT can compute, which of them we have verified, the column tests (A1: boundary-layer mixing alone; A2, A3: convection and the surface-flux gradient), the first advection tests (B0, B4, B1, B2: the cubed sphere), the 4D-Var gradient tests (D1, D2), a 3-month OSSE test of the 4D-Var, OSSE 1 and OSSE 2 over the full 19-month window, and OSSE 2a (wrong TER prior only). Part of the work towards a CO₂ 4D-Var flux inversion with <a href="https://github.com/RemoteSensingTools/AtmosTransport.jl">AtmosTransport.jl</a>.</p>
-  <p class="meta">Page generated 2026-12-02 09:35 PST · AT origin/main 78210a013, unmodified · figures carry their own "Made:" time</p>
+  <p class="meta">Page generated 2026-12-02 12:48 PST · AT origin/main 78210a013, unmodified · figures carry their own "Made:" time</p>
 </header>
 
 <!-- ============================================================ PART 1 -->
@@ -823,7 +823,26 @@ details[open] summary { margin-bottom: 0.6rem; }
     <img src="img/fig_osse2_transcom.png?v=88a3e07bf9" alt="January to December 2016 TER totals for the 11 TransCom land regions and ocean totals for the 11 TransCom ocean regions, truth, prior and posterior of OSSE 2" loading="lazy">
     <figcaption><strong>TransCom regions, January–December 2016 totals</strong> (PgC yr⁻¹) of truth, prior and the final posterior: (a) TER of the 11 land regions, (b) ocean flux of the 11 ocean regions. Sum of the regional |posterior − truth|: TER 8.33 → 4.31 PgC (GCHP C24: 7.3 → 3.4 discrete, 8.5 continuous); ocean 1.76 → 1.78 PgC. Regions as in OSSE 1.</figcaption>
   </figure>
-  <p class="meta">Scripts: <code>osses/driver/fourdvar_3month.jl --osse 2</code> (run), <code>osses/driver/fig_osse1_long.py --osse 2</code> (figures, numbers: <code>results_osse2.txt</code>). Data: <code>/temp2/ksuselj/adjoint_exps/osses/osse2_long/</code>.</p>
+  <h3 id="osse2-seasonal">Seasonal maps</h3>
+  <p class="prose">Where and when the prior and posterior errors sit within the year. Seasons of the analysis year: DJF = December 2015 – February 2016, MAM, JJA and SON 2016. Each panel is the seasonal total (gC m⁻² per season, the sum of three monthly means) of the final posterior of OSSE 2 (evaluation 21); titles give the global sum. NBE (net biosphere exchange) here is TER + GPP. GPP (ORCHIDEE) is the same in truth, prior and posterior, so the NBE error is the TER error; the NBE maps show the fields themselves. CARDAMOM (zero monthly mean), fossil and fire are not included.</p>
+  <ul class="prose" style="margin:0;padding-left:1.2rem;display:flex;flex-direction:column;gap:0.3rem">
+    <li><strong>TER:</strong> the global error is reduced in every season (prior −1.71, −1.12, −1.66, −1.03 PgC; posterior +0.25, −0.35, −0.33, −0.35 PgC for DJF, MAM, JJA, SON), but the cell-level error is not: Σ|error| over cells is 6.5–9.0 PgC per season in the prior and 7.6–8.8 in the posterior. The Maritime Continent pattern (blue zero-prior cells next to red overshoot) is there in every season. The SON overestimate in the eastern Amazon is only partly removed.</li>
+    <li><strong>Ocean:</strong> the posterior is the prior in every season (global error +0.01/+0.29/+0.33/+0.35 PgC in the prior, +0.03/+0.30/+0.35/+0.36 in the posterior). The largest errors, a too-weak Southern Ocean sink in MAM–SON and too strong a North Atlantic sink in JJA, are untouched.</li>
+    <li><strong>NBE:</strong> the posterior global seasonal totals are close to the truth (truth / prior / posterior: DJF +1.69 / −0.01 / +1.94, MAM +0.16 / −0.96 / −0.19, JJA −5.36 / −7.02 / −5.69, SON +1.92 / +0.89 / +1.57 PgC). Around the Maritime Continent the prior has a strong sink (CLASS-CTEM TER 0 with ORCHIDEE GPP; <a href="#osse2-islands">input-flux note</a>) and the posterior turns it into a strong source in the neighbouring cells, while the truth is near zero there.</li>
+  </ul>
+  <figure>
+    <img src="img/fig_osse2_seasonal_ter.png?v=f95215bbeb" alt="Seasonal maps of the TER prior minus truth and posterior minus truth for DJF, MAM, JJA and SON of OSSE 2" loading="lazy">
+    <figcaption><strong>TER, seasonal errors</strong> (gC m⁻² season⁻¹): prior − truth (left) and posterior − truth (right) for DJF 2015/16 (a, b), MAM (c, d), JJA (e, f) and SON 2016 (g, h).</figcaption>
+  </figure>
+  <figure>
+    <img src="img/fig_osse2_seasonal_ocean.png?v=503a1d2db2" alt="Seasonal maps of the ocean prior minus truth and posterior minus truth for DJF, MAM, JJA and SON of OSSE 2" loading="lazy">
+    <figcaption><strong>Ocean, seasonal errors</strong> (gC m⁻² season⁻¹, note the smaller range): prior − truth (left) and posterior − truth (right), seasons as above. Left and right are almost the same: the ocean is not corrected.</figcaption>
+  </figure>
+  <figure>
+    <img src="img/fig_osse2_seasonal_nbe.png?v=11817a29c5" alt="Seasonal maps of the NBE of the truth, the prior and the posterior of OSSE 2" loading="lazy">
+    <figcaption><strong>NBE = TER + GPP by season</strong> (gC m⁻² season⁻¹; negative = uptake): truth (left), prior (middle) and posterior (right) for DJF 2015/16 (a–c), MAM (d–f), JJA (g–i) and SON 2016 (j–l).</figcaption>
+  </figure>
+  <p class="meta">Scripts: <code>osses/driver/fourdvar_3month.jl --osse 2</code> (run), <code>osses/driver/fig_osse1_long.py --osse 2</code> (figures, numbers: <code>results_osse2.txt</code>), <code>osses/driver/fig_osse2_seasonal.py</code> (seasonal maps: <code>results_osse2_seasonal.txt</code>). Data: <code>/temp2/ksuselj/adjoint_exps/osses/osse2_long/</code>.</p>
 </section>
 
 <section id="osse2a">

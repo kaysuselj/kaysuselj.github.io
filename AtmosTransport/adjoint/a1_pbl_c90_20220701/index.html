@@ -74,7 +74,7 @@ details[open] summary { margin-bottom: 0.6rem; }
   <div class="eyebrow">AtmosTransport.jl · CO₂ adjoint and 4D-Var</div>
   <h1>AT Adjoint Ladder</h1>
   <p class="prose">Which adjoints AT can compute, which of them we have verified, the column tests (A1: boundary-layer mixing alone; A2, A3: convection and the surface-flux gradient), the first advection tests (B0, B4, B1, B2: the cubed sphere), the 4D-Var gradient tests (D1, D2), a 3-month OSSE test of the 4D-Var, OSSE 1 and OSSE 2 over the full 19-month window, and OSSE 2a (wrong TER prior only). Part of the work towards a CO₂ 4D-Var flux inversion with <a href="https://github.com/RemoteSensingTools/AtmosTransport.jl">AtmosTransport.jl</a>.</p>
-  <p class="meta">Page generated 2026-12-02 09:20 PST · AT origin/main 78210a013, unmodified · figures carry their own "Made:" time</p>
+  <p class="meta">Page generated 2026-12-02 09:35 PST · AT origin/main 78210a013, unmodified · figures carry their own "Made:" time</p>
 </header>
 
 <!-- ============================================================ PART 1 -->
@@ -829,8 +829,8 @@ details[open] summary { margin-bottom: 0.6rem; }
   <div class="eyebrow">Part 7 · OSSE 2a, wrong TER prior only</div>
   <h2>OSSE 2a: the TER problem on its own</h2>
 
-  <h3 id="osse2-table" style="margin-top:0">All OSSE 2 experiments</h3>
-  <p class="prose"><a href="#osse2-long">OSSE 2</a> and the runs that take its two problems apart. All: C48, 72 levels, MERRA-2, Float32 on one L40S GPU, 1 October 2015 – 1 May 2017 (results for 2016), truth TER = ORCHIDEE, truth ocean = ECCO-Darwin, monthly controls on every C48 cell, stop when |ΔJ/J| &lt; 0.5 % on three accepted iterations. OCO-2: the 350 035 soundings of OSSE 1 with the same noise. Experiments are grouped by the question they test; 2a-* runs have the ocean prior = truth (any ocean change is an error). Table updated 2026-12-02 09:30 PST.</p>
+  <h3 id="osse2-table" style="margin-top:0">OSSE 2 and 2a experiments</h3>
+  <p class="prose"><a href="#osse2-long">OSSE 2</a> and the runs that take its TER problem apart (the ocean problem: <a href="#osse2b">OSSE 2b</a>). All: C48, 72 levels, MERRA-2, Float32 on one L40S GPU, 1 October 2015 – 1 May 2017 (results for 2016), truth TER = ORCHIDEE, truth ocean = ECCO-Darwin, monthly controls on every C48 cell, stop when |ΔJ/J| &lt; 0.5 % on three accepted iterations. OCO-2: the 350 035 soundings of OSSE 1 with the same noise. Experiments are grouped by the question they test; 2a-* runs have the ocean prior = truth (any ocean change is an error). Table updated 2026-12-02 09:30 PST.</p>
   <div class="scroll">
   <table>
     <thead><tr><th>Experiment</th><th>Question to answer</th><th>Experiment design</th><th>Status, 2016 result</th></tr></thead>
@@ -847,8 +847,6 @@ details[open] summary { margin-bottom: 0.6rem; }
       <tr class="group"><td colspan="4">Theme 3 · Density (and noise) of the observations?<span class="theme-sum">Is the observing system the limit? Dense, noise-free synthetic soundings in every cell. So far (2a-D-diag): much better at 400 km and up, but the aliasing stays, so the limit is the prior σ in the zero-prior cells, not the observations.</span></td></tr>
       <tr><td><strong>2a-D-diag</strong></td><td>Is the observing system the limit: with near-complete coverage, does the flux go to the right cells?</td><td>2a-additive with a dense synthetic observing system: one sounding per C48 cell every 6 days at 13:30 local solar time, averaging kernel of the nearest OCO-2 sounding (1 321 334 soundings, 3.8 × OCO-2, 98.5 % of land and ocean cell-months seen). <strong>Noise-free</strong>: y = H(truth), σ 1 ppm kept as the weight in J<sub>obs</sub>. <strong>Smaller first step</strong>: 0.02 σ instead of 1 σ (J is about 22 × steeper along the step). Every day and every 3 days ran out of host memory (256 GiB).</td><td>Done, 55 evaluations, 18.7 h. TER −0.20, monthly RMSE −58 % at about 1600 km (2a-additive −38 %), TransCom Σ|error| 2.88; aliasing remains (zero-prior cells −6.06 PgC); ocean +0.21. <a href="#osse2a-dense">Below</a>.</td></tr>
       <tr><td><strong>2a-D-corr500</strong></td><td>Does the correlated B help when the observations can resolve the fine scales? (Completes the 2 × 2 of B × observing system.)</td><td>2a-corr500 with the dense, noise-free observing system of 2a-D-diag. <strong>Smaller first step</strong>: 0.001 σ instead of 1 σ (2a-corr500 with OCO-2 accepted only 1/32 of the 1 σ step, and the driver allows at most 6 halvings).</td><td>Running since 2026-12-02 09:05 PST, about 12–19 h.</td></tr>
-      <tr class="group"><td colspan="4">Theme 4 · Can the ocean be corrected?<span class="theme-sum">OSSE 2b: TER prior = truth, ocean prior wrong (MOM6). So far: no; the ocean does not move and TER compensates.</span></td></tr>
-      <tr><td><strong>2b-diag</strong></td><td>With the TER prior right, can the observations correct the ocean?</td><td>TER prior = truth, ocean prior MOM6; otherwise as OSSE 2.</td><td>Done, 12 evaluations, 3.7 h. The ocean does not move (+1.22 → +1.21 PgC over the window); TER compensates (−1.09). Figures not yet on this page.</td></tr>
     </tbody>
   </table>
   </div>
@@ -934,6 +932,29 @@ details[open] summary { margin-bottom: 0.6rem; }
     <figcaption><strong>Maritime Continent, 2016</strong>, gC m⁻² yr⁻¹: (a) truth TER; (b) prior − truth; (c) 2a-diag, (d) 2a-add, (e) 2a-additive, (f) 2a-corr500, (g) 2a-corr1000 and (h) 2a-D-diag − truth; (i) the additive part z · REF of 2a-add. Black dots: cells where CLASS-CTEM is 0 in some month while the truth is not. The blue deficit stays in the dotted cells; the posterior raises the neighbouring cells instead (red). The box total is nearly right (−0.19, −0.18, −0.43, −0.01, −0.22 and −0.77 PgC against −4.66 in the prior); 2a-additive and the correlated-B runs look almost the same as 2a-diag here: the correlated runs spread the excess over a wider area but do not fill the dotted cells. The dense run reduces the excess around New Guinea but not the deficit in the dotted cells.</figcaption>
   </figure>
   <p class="meta">Scripts: <code>osses/driver/fourdvar_3month.jl --osse 2 --ocn_prior truth [--ter_add TER/CLASS-CTEM-addref | --ter_sigma TER/CLASS-CTEM-sigadd [--bcorr K_L500.npz --bcorr_tau 1]]</code> (runs), <code>osses/driver/bcorr_build.py</code> (K of the correlated B), <code>osses/driver/fill_prior.py</code> (REF of 2a-add), <code>osses/driver/sigma_floor.py</code> (σ of 2a-additive), <code>osses/driver/fig_osse2ab.py --set 2a</code> (figures, numbers: <code>results_osse2a.txt</code>). Data: <code>/temp2/ksuselj/adjoint_exps/osses/osse2a_{diag,add,additive,corr500,corr1000,D_diag}/</code>.</p>
+</section>
+
+<section id="osse2b">
+  <div class="eyebrow">Part 8 · OSSE 2b, wrong ocean prior only</div>
+  <h2>OSSE 2b: the ocean problem on its own</h2>
+
+  <h3 id="osse2b-table" style="margin-top:0">OSSE 2b experiments</h3>
+  <p class="prose">Same setup as <a href="#osse2a">OSSE 2a</a> (C48, 72 levels, MERRA-2, Float32 on one L40S GPU, 1 October 2015 – 1 May 2017, results for 2016, truth TER = ORCHIDEE, truth ocean = ECCO-Darwin, the 350 035 OCO-2 soundings of OSSE 1), but the TER prior is the truth and the ocean prior is wrong, so any TER change is an error. Table updated 2026-12-02 09:35 PST.</p>
+  <div class="scroll">
+  <table>
+    <thead><tr><th>Experiment</th><th>Question to answer</th><th>Experiment design</th><th>Status, result</th></tr></thead>
+    <tbody>
+      <tr class="group"><td colspan="4">Theme 4 · Can the ocean be corrected?<span class="theme-sum">OSSE 2b: TER prior = truth, ocean prior wrong (MOM6). So far: no; the ocean does not move and TER compensates.</span></td></tr>
+      <tr><td><strong>2b-diag</strong></td><td>With the TER prior right, can the observations correct the ocean?</td><td>TER prior = truth, ocean prior MOM6; otherwise as OSSE 2.</td><td>Done, 12 evaluations, 3.7 h. The ocean does not move (+1.22 → +1.21 PgC over the window); TER compensates (−1.09).</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <div class="callout prose" style="display:flex;flex-direction:column;gap:0.6rem">
+    <p><strong>Question.</strong> In <a href="#osse2-long">OSSE 2</a> the ocean error (+1.04 PgC in 2016, MOM6 prior) is not corrected. Is that because the TER error is much larger and takes up the fit, or because the observations cannot see the ocean signal? 2b removes the TER problem to find out.</p>
+    <p><strong>What would mean it works.</strong> The ocean total and regional errors reduced, and TER left at the truth. If the ocean still does not move, the limit is the ocean signal in the observations or the ocean B, not the TER error.</p>
+    <p><strong>Status.</strong> 2b-diag done 2026-11-26 12:15 PST, 12 evaluations, 3.7 h. Figures of 2b are not made yet; correlated-B and dense-observation 2b runs are not yet planned.</p>
+  </div>
+  <p class="meta">Scripts: <code>osses/driver/fourdvar_3month.jl --osse 2 --ter_prior truth</code> (run), <code>osses/driver/fig_osse2ab.py --set 2b</code> (figures, numbers). Data: <code>/temp2/ksuselj/adjoint_exps/osses/osse2b_diag/</code>.</p>
 </section>
 </main>
 
